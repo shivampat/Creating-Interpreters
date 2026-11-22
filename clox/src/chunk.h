@@ -7,11 +7,15 @@
 typedef enum {
     OP_RETURN,
     OP_CONSTANT,
+    OP_NIL,
+    OP_TRUE,
+    OP_FALSE,
     OP_CONSTANT_LONG,
     OP_NEGATE,
     OP_ADD,
     OP_SUBTRACT,
     OP_MULTIPLY,
+    OP_NOT,
     OP_DIVIDE
 } OpCode;
 

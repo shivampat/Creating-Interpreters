@@ -129,6 +129,16 @@ static void binary() {
     }
 }
 
+static void literal() {
+    TokenType literalType = parser.previous.type; 
+    switch (literalType) {
+        case TOKEN_NIL: emitByte(OP_NIL); break; 
+        case TOKEN_TRUE: emitByte(OP_TRUE); break; 
+        case TOKEN_FALSE: emitByte(OP_FALSE); break; 
+        default: return; // Unreachable branch
+    }
+}
+
 static void emitBytes(uint8_t byte1, uint8_t byte2) {
     emitByte(byte1);
     emitByte(byte2);
@@ -162,13 +172,14 @@ static void unary() {
 
     switch (operatorType) {
         case TOKEN_MINUS: emitByte(OP_NEGATE); break;
+        case TOKEN_EXCL: emitByte(OP_NOT); break;
         default: return;
     }
 }
 
 static void number() {
     double value = strtod(parser.previous.start, NULL);
-    emitConstant(value);
+    emitConstant(NUMBER_VAL(value));
 }
 
 static void ternary() {
@@ -199,6 +210,10 @@ ParseRule rules[] = {
     [TOKEN_LESS]          = {NULL,     NULL,   PREC_NONE},
     [TOKEN_LESS_EQUAL]    = {NULL,     NULL,   PREC_NONE},
     [TOKEN_IDENTIFIER]    = {NULL,     NULL,   PREC_NONE},
+    [TOKEN_NIL]           = {literal,  NULL,   PREC_NONE},
+    [TOKEN_TRUE]          = {literal,  NULL,   PREC_NONE},
+    [TOKEN_FALSE]         = {literal,  NULL,   PREC_NONE},
+    [TOKEN_EXCL]          = {unary,    NULL,   PREC_NONE},
     [TOKEN_STRING]        = {NULL,     NULL,   PREC_NONE},
     [TOKEN_NUMBER]        = {number,   NULL,   PREC_NONE},
     [TOKEN_AND]           = {NULL,     NULL,   PREC_NONE},

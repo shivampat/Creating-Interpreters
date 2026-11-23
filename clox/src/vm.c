@@ -95,10 +95,22 @@ static bool isFalsey(Value value) {
     return IS_NIL(value) || (IS_BOOL(value) && !AS_BOOL(value));
 }
 
+bool valuesEqual(Value a, Value b) {
+    if (a.type != b.type) return false;
+
+    switch (a.type) {
+        case VAL_BOOL: return AS_BOOL(a) == AS_BOOL(b);
+        case VAL_NIL: return true;
+        case VAL_NUMBER: return AS_NUMBER(a) == AS_NUMBER(b);
+        default: return false; // Unreachable
+    }
+}
+
 static InterpreterResult run() {
     #define READ_BYTE() (*vm.ip++)
     #define READ_CONSTANT() (vm.chunk->constants.values[READ_BYTE()])
     #define READ_CONSTANT_LONG() (vm.chunk->constants.values[readLongByte()])
+    // This could be where we expand support for OP_GREATER, OP_LESS, and OP_EQUAL to support strings like in jlox
     #define BINARY_OP(valueType, op) \
         do { \
             if (!IS_NUMBER(peek(0)) || !IS_NUMBER(peek(1))) { \
@@ -152,9 +164,17 @@ static InterpreterResult run() {
                     return INTERPRET_RUNTIME_ERROR;
                 }
 
-                *(vm.stackTop - 1) = -*(vm.stackTop - 1);
+                (vm.stackTop - 1)->as.number *= -1;
                 break;
             }
+            case OP_EQUAL: {
+                Value b = pop();
+                Value a = pop();
+                push(BOOL_VAL(valuesEqual(a, b)));
+                break;
+            }
+            case OP_GREATER: BINARY_OP(BOOL_VAL, >); break;
+            case OP_LESS: BINARY_OP(BOOL_VAL, <); break;
             case OP_NOT: push(BOOL_VAL(isFalsey(pop()))); break;
             case OP_ADD: BINARY_OP(NUMBER_VAL, +); break;
             case OP_SUBTRACT: BINARY_OP(NUMBER_VAL, -); break;

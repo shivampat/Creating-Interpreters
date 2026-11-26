@@ -15,7 +15,6 @@ static inline bool isObjType(Value value, ObjType type) {
     return IS_OBJ(value) && OBJ_TYPE(value) == type;
 }
 
-
 typedef enum {
     OBJ_STRING,
 } ObjType;
@@ -24,5 +23,10 @@ struct Obj {
     ObjType type;
 };
 
+struct ObjString {
+    Obj obj;
+    int length;
+    char* chars;
+};
 
 #endif

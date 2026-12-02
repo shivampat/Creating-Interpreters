@@ -29,4 +29,6 @@ struct ObjString {
     char* chars;
 };
 
+ObjString* copyString(const char* chars, int length);
+
 #endif

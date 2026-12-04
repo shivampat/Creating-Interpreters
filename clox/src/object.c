@@ -6,6 +6,22 @@
 #include "value.h"
 #include "vm.h"
 
+#define ALLOCATE_OBJ(type, objectType) \
+    (type*)allocateObject(sizeof(type), objectType);
+
+static Obj* allocateObject(size_t size, ObjType type) {
+    Obj* object = (Obj*) reallocate(NULL, 0, size);
+    object->type = type;
+    return object;
+}
+
+static ObjString* allocateString(char* chars, int length) {
+    ObjString* str = ALLOCATE_OBJ(ObjString, OBJ_STRING);
+    str->chars = chars;
+    str->length = length;
+    return string;
+}
+
 ObjString* copyString(const char* chars, int length) {
     char* heapChars = ALLOCATE(char, length + 1);    
     memcpy(heapChars, chars, length);

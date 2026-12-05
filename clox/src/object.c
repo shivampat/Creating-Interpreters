@@ -23,7 +23,7 @@ static ObjString* allocateString(char* chars, int length) {
     ObjString* str = ALLOCATE_OBJ(ObjString, OBJ_STRING);
     str->chars = chars;
     str->length = length;
-    return string;
+    return str;
 }
 
 ObjString* takeString(char* chars, int length) {

@@ -193,7 +193,7 @@ static InterpreterResult run() {
                 }
                 else {
                     runtimeError(
-                        "Operands must both be of the same type (strings or numbers only)",
+                        "Operands must both be of the same type (strings or numbers only)"
                     );
                     return INTERPRET_RUNTIME_ERROR;
                 }

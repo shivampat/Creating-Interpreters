@@ -1,6 +1,8 @@
 #include <stdio.h>
+#include <string.h>
 
 #include "value.h"
+#include "object.h"
 #include "memory.h"
 
 void initValueArray(ValueArray* array) {

@@ -14,7 +14,10 @@ typedef struct {
     // int stackCount;
     Value* stack;
     Value* stackTop;
+    Obj* objects;
 } VM;
+
+extern VM vm;
 
 typedef enum {
     INTERPRET_OK,

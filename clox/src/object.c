@@ -7,7 +7,7 @@
 #include "vm.h"
 
 #define ALLOCATE_OBJ(type, objectType) \
-    (type*)allocateObject(sizeof(type), objectType);
+    (type*)allocateObject(sizeof(type), objectType)
 
 static Obj* allocateObject(size_t size, ObjType type) {
     Obj* object = (Obj*) reallocate(NULL, 0, size);
@@ -34,6 +34,12 @@ ObjString* copyString(const char* chars, int length) {
     char* heapChars = ALLOCATE(char, length + 1);    
     memcpy(heapChars, chars, length);
     heapChars[length] = '\0';
+    
+    // #ifdef DEBUG_PRINT_CODE
+    // printf("Hello2 %d", length);
+    // printf("%s", heapChars);
+    // #endif
+
     return allocateString(heapChars, length);
 }
 

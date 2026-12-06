@@ -25,7 +25,11 @@ void freeObject(Obj* object) {
 }
 
 void freeObjects() {
-    for (Obj* object = vm.objects; object != NULL; object = object->next) {
+    Obj* object = vm.objects;
+
+    while (object != NULL) {
+        Obj* next = object->next;
         freeObject(object);
+        object = next;
     }
 }

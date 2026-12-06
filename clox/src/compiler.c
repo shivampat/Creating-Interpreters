@@ -191,7 +191,13 @@ static void number() {
 }
 
 static void string() {
-    emitConstant(OBJ_VAL(copyString(parser.previous.start + 1, parser.previous.length - 2)));
+
+    // #ifdef DEBUG_PRINT_CODE
+    // printf("Hello\n");
+    // #endif
+
+    // emitConstant(OBJ_VAL(copyString(parser.previous.start + 1, parser.previous.length - 2)));
+    emitConstant(OBJ_VAL(copyString(parser.previous.start, parser.previous.length - 1)));
 }
 
 static void ternary() {

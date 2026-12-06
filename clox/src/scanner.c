@@ -19,8 +19,8 @@ void initScanner(const char* source) {
 }
 
 static bool isAtEnd() {
-    // return *scanner.current == '\0';
-    return *scanner.start == '\0';
+    return *scanner.current == '\0';
+    // return *scanner.start == '\0';
 }
 
 static Token makeToken(TokenType type) {
@@ -100,6 +100,7 @@ static Token string() {
     }
 
     if (isAtEnd()) return errorToken("Unterminated string literal!");
+    advance(); // Consume terminating "
 
     return makeToken(TOKEN_STRING);
 }
@@ -178,6 +179,8 @@ Token scanToken() {
     skipWhitespace();
     scanner.start = scanner.current;
 
+    if (isAtEnd()) return makeToken(TOKEN_EOF);
+
     char c = advance();
 
     if (isDigit(c)) return number();
@@ -219,7 +222,6 @@ Token scanToken() {
             return string();
     }
 
-    if (isAtEnd()) return makeToken(TOKEN_EOF);
 
     return errorToken("Unexpected character!");
 }

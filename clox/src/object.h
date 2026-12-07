@@ -16,8 +16,11 @@ struct Obj {
 struct ObjString {
     Obj obj;
     int length;
-    char* chars;
+    // char* chars;
+    char chars[];
 };
+
+
 
 #define IS_STRING(value)       isObjType(value, OBJ_STRING)
 #define AS_STRING(value)       ((ObjString*) AS_OBJ(value))

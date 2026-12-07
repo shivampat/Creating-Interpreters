@@ -225,6 +225,23 @@ InterpreterResult interpret(const char* source) {
 
     InterpreterResult result = run();
 
+    #ifdef DEBUG_PRINT_CODE
+    printf("===DEBUG===\n");
+
+    Obj* ptr = vm.objects;
+    while (ptr != NULL) {
+        switch (ptr->type) {
+            case OBJ_STRING:
+                ObjString* str = (ObjString*) ptr;
+                printf("OBJ_STRING\n");
+                printf("%s\n", str->chars);
+            break;
+        }
+        ptr = ptr->next;
+    }
+    printf("===DEBUG===\n");
+    #endif
+
     freeChunk(&chunk);
     return result;
 }

@@ -9,6 +9,9 @@
 #define ALLOCATE_OBJ(type, objectType) \
     (type*)allocateObject(sizeof(type), objectType)
 
+#define ALLOCATE_STRING(length) \
+    (ObjString*)allocateObject(sizeof(ObjString) + sizeof(char) * (length), OBJ_STRING)
+
 static Obj* allocateObject(size_t size, ObjType type) {
     Obj* object = (Obj*) reallocate(NULL, 0, size);
     object->type = type;
@@ -20,8 +23,13 @@ static Obj* allocateObject(size_t size, ObjType type) {
 }
 
 static ObjString* allocateString(char* chars, int length) {
-    ObjString* str = ALLOCATE_OBJ(ObjString, OBJ_STRING);
-    str->chars = chars;
+    // ObjString* str = ALLOCATE_OBJ(ObjString, OBJ_STRING);
+    ObjString* str = ALLOCATE_STRING(length + 1);
+
+
+    // Just to get compilation working, we will do some shit
+    memcpy(str->chars, chars, length);
+    str->chars[length] = '\0';
     str->length = length;
     return str;
 }
@@ -31,16 +39,12 @@ ObjString* takeString(char* chars, int length) {
 }
 
 ObjString* copyString(const char* chars, int length) {
-    char* heapChars = ALLOCATE(char, length + 1);    
-    memcpy(heapChars, chars, length);
-    heapChars[length] = '\0';
-    
-    // #ifdef DEBUG_PRINT_CODE
-    // printf("Hello2 %d", length);
-    // printf("%s", heapChars);
-    // #endif
+    ObjString* str = ALLOCATE_STRING(length + 1);
+    str->length = length;
+    memcpy(str->chars, chars, length);
+    str->chars[length] = '\0';
 
-    return allocateString(heapChars, length);
+    return str;
 }
 
 void printObject(Value value) {

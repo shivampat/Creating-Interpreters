@@ -16,6 +16,7 @@ struct Obj {
 struct ObjString {
     Obj obj;
     int length;
+    uint8_t hash;
     char* chars;
 };
 

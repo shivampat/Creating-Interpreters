@@ -19,28 +19,41 @@ static Obj* allocateObject(size_t size, ObjType type) {
     return object;
 }
 
-static ObjString* allocateString(char* chars, int length) {
+static ObjString* allocateString(char* chars, int length, uint8_t hash) {
     ObjString* str = ALLOCATE_OBJ(ObjString, OBJ_STRING);
     str->chars = chars;
     str->length = length;
+    str->hash = hash;
     return str;
 }
 
+static uint8_t hashString(const char* key, int length) {
+    uint32_t hash = 2166136261u;
+    for (int i = 0; i < length; i++) {
+        hash ^= (uint8_t)key[i];
+        hash *= 16777619;
+    }
+    return hash;
+}
+
 ObjString* takeString(char* chars, int length) {
-    return allocateString(chars, length);
+    uint8_t hash = hashString(chars, length);
+    return allocateString(chars, length, hash);
 }
 
 ObjString* copyString(const char* chars, int length) {
     char* heapChars = ALLOCATE(char, length + 1);    
     memcpy(heapChars, chars, length);
     heapChars[length] = '\0';
+
+    uint8_t hash = hashString(chars, length);
     
     // #ifdef DEBUG_PRINT_CODE
     // printf("Hello2 %d", length);
     // printf("%s", heapChars);
     // #endif
 
-    return allocateString(heapChars, length);
+    return allocateString(heapChars, length, hash);
 }
 
 void printObject(Value value) {

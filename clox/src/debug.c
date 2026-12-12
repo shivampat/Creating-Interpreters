@@ -9,6 +9,32 @@ void disassembleChunk(Chunk* chunk, const char* name) {
     }
 }
 
+int simpleInstruction(const char* name, int offset) {
+    printf("%s\n", name);
+    return offset + 1;
+}
+
+int constantInstruction(const char* name, Chunk* chunk, int offset) {
+    uint8_t index = chunk->code[offset + 1];
+    printf("%-16s %4d '", name, index);
+    printValue(chunk->constants.values[index]);
+    printf("'\n");
+    return offset + 2;
+}
+
+int constantLongInstruction(Chunk* chunk, int offset) {
+    int index_p1 = (chunk->code[offset + 1] << 16);
+    int index_p2 = (chunk->code[offset + 2] << 8);
+    int index_p3 = chunk->code[offset + 3];
+    int index = index_p1 | index_p2 | index_p3;
+
+    printf("%-16s %4d '", "OP_CONSTANT_LONG", index);
+    printValue(chunk->constants.values[index]);
+    printf("'\n");
+
+    return offset + 4;
+}
+
 int disassembleInstruction(Chunk* chunk, int offset) {
     printf("%04d ", offset);
     if (offset > 0 && getLine(chunk, offset) == getLine(chunk, offset - 1)) {
@@ -54,30 +80,4 @@ int disassembleInstruction(Chunk* chunk, int offset) {
             printf("Unknown opcode %d\n", instruction);
             return offset + 1;
     }
-}
-
-int simpleInstruction(const char* name, int offset) {
-    printf("%s\n", name);
-    return offset + 1;
-}
-
-int constantInstruction(const char* name, Chunk* chunk, int offset) {
-    uint8_t index = chunk->code[offset + 1];
-    printf("%-16s %4d '", name, index);
-    printValue(chunk->constants.values[index]);
-    printf("'\n");
-    return offset + 2;
-}
-
-int constantLongInstruction(Chunk* chunk, int offset) {
-    int index_p1 = (chunk->code[offset + 1] << 16);
-    int index_p2 = (chunk->code[offset + 2] << 8);
-    int index_p3 = chunk->code[offset + 3];
-    int index = index_p1 | index_p2 | index_p3;
-
-    printf("%-16s %4d '", "OP_CONSTANT_LONG", index);
-    printValue(chunk->constants.values[index]);
-    printf("'\n");
-
-    return offset + 4;
 }

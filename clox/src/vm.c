@@ -38,6 +38,7 @@ static void initStack() {
 void initVM() {
     initStack();
     resetStack();
+    initTable(&vm.strings);
     vm.objects = NULL;
 }
 
@@ -47,6 +48,7 @@ void freeVM() {
     // vm.stackCount = 0;
     vm.stack = NULL;
     vm.stackTop = NULL;
+    freeTable(&vm.strings);
     freeObjects();
 }
 

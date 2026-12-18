@@ -24,13 +24,36 @@ static Entry* findEntry(Entry* entries, int capacity, ObjString* key) {
 
     for (;;) {
         Entry* entry = &entries[index];
+        Entry* tombstone = NULL;
 
-        if (entry->key == key || entry->key == NULL) {
+        // Found the key
+        if (entry->key == key) {
             return entry;
         }
+        else if (entry->key == NULL) {
+            if (IS_NIL(entry->value)) {
+                // If we have seen a tombstone before, return that
+                // Otherwise, return the current empty entry
+                return tombstone != NULL ? tombstone : entry;
+            }
+
+            // We found a tombstone entry
+            if (tombstone == NULL) tombstone = entry;
+        }
+
 
         index = (index + 1) % capacity;
     }
+}
+
+bool tableGet(Table* table, ObjString*key, Value* value) {
+    if (table->count == 0) return false;
+
+    Entry* entry = findEntry(table->entries, table->capacity, key);
+    if (entry->key == NULL) return false;
+
+    *value = entry->value;
+    return true;
 }
 
 static void adjustCapacity(Table* table, int capacity) {
@@ -41,6 +64,7 @@ static void adjustCapacity(Table* table, int capacity) {
         entries[i].value = NIL_VAL;
     }
 
+    table->count = 0;
     for (int i = 0; i < table->capacity; i++) {
         Entry* entry = &table->entries[i];
         if (entry->key == NULL) continue;
@@ -48,6 +72,7 @@ static void adjustCapacity(Table* table, int capacity) {
         Entry* new_entry = findEntry(entries, capacity, entry->key);
         new_entry->key = entry->key;
         new_entry->value = entry->value;
+        table->count++;
     }
 
     FREE_ARRAY(Entry, table->entries, table->capacity);
@@ -63,9 +88,51 @@ bool tableSet(Table* table, ObjString* key, Value value) {
 
     Entry* entry = findEntry(table->entries, table->capacity, key);
     bool isNewKey = entry->key == NULL;
-    if (isNewKey) table->count++;
+    if (isNewKey && IS_NIL(entry->value)) table->count++;
 
     entry->key = key;
     entry->value = value;
     return isNewKey;
+}
+
+bool tableDelete(Table* table, ObjString* key) {
+    if (table->count == 0) return false;
+
+    Entry* entry = findEntry(table->entries, table->capacity, key);
+    if (entry->key == NULL) return false;
+
+    // Tombstone
+    entry->key = NULL;
+    entry->value = BOOL_VAL(true);
+    return true;
+}
+
+// to->capacity can be greater than or equal to from->capacity but never less than
+void tableAddAll(Table* from, Table* to) {
+    for (int i = 0; i < from->capacity; i++) {
+        Entry* entry = &from->entries[i];
+        if (entry != NULL) {
+            tableSet(to, entry->key, entry->value);
+        }
+    }
+}
+
+ObjString* tableFindString(Table* table, const char* chars, int length, uint32_t hash) {
+    if (table->count == 0) return NULL; 
+
+    uint32_t index = hash % table->capacity;
+    for (;;) {
+
+        Entry* entry = &table->entries[index];
+        if (entry->key == NULL) {
+            if (IS_NIL(entry->value)) return NULL;
+        }
+        else if (entry->key->length == length 
+            && entry->key->hash == hash
+            && memcmp(entry->key->chars, chars, length) == 0) {
+                return entry->key;
+        }
+
+        index = (index + 1) % table->capacity;
+    }
 }

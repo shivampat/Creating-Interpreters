@@ -3,6 +3,7 @@
 
 #include "memory.h"
 #include "object.h"
+#include "table.h"
 #include "value.h"
 #include "vm.h"
 
@@ -24,6 +25,7 @@ static ObjString* allocateString(char* chars, int length, uint8_t hash) {
     str->chars = chars;
     str->length = length;
     str->hash = hash;
+    tableSet(&vm.strings, str, NIL_VAL);
     return str;
 }
 
@@ -52,6 +54,9 @@ ObjString* copyString(const char* chars, int length) {
     // printf("Hello2 %d", length);
     // printf("%s", heapChars);
     // #endif
+
+    ObjString* interned = tableFindString(&vm.strings, chars, length, hash);
+    if (interned != NULL) return interned;
 
     return allocateString(heapChars, length, hash);
 }

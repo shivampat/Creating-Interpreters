@@ -13,6 +13,7 @@ typedef enum {
     OP_CONSTANT_LONG,
     OP_NEGATE,
     OP_EQUAL,
+    OP_PRINT,
     OP_GREATER,
     OP_LESS,
     OP_ADD,

@@ -74,6 +74,8 @@ int disassembleInstruction(Chunk* chunk, int offset) {
             return simpleInstruction("OP_EQUAL", offset);
         case OP_GREATER:
             return simpleInstruction("OP_GREATER", offset);
+        case OP_PRINT:
+            return simpleInstruction("OP_PRINT", offset);
         case OP_LESS:
             return simpleInstruction("OP_LESS", offset);
         default:

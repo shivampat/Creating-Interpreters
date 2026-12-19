@@ -180,6 +180,10 @@ static InterpreterResult run() {
                 // printf("\n");
                 break;
             }
+            case OP_POP: {
+                pop();
+                break;
+            }
             case OP_NEGATE: {
                 // push(-pop());
                 if (!IS_NUMBER(peek(0))) {

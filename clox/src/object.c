@@ -40,6 +40,9 @@ static uint8_t hashString(const char* key, int length) {
 
 ObjString* takeString(char* chars, int length) {
     uint8_t hash = hashString(chars, length);
+
+    ObjString* interned = tableFindString(&vm.strings, chars, length, hash);
+    if (interned != NULL) return interned;
     return allocateString(chars, length, hash);
 }
 
@@ -64,7 +67,7 @@ ObjString* copyString(const char* chars, int length) {
 void printObject(Value value) {
     switch (OBJ_TYPE(value)) {
         case OBJ_STRING:
-            printf("%s", AS_CSTRING(value));
+            printf("%s %p", AS_CSTRING(value), AS_STRING(value));
             break;
     }
 }

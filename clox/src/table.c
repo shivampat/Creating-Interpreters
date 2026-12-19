@@ -21,10 +21,10 @@ void freeTable(Table* table) {
 
 static Entry* findEntry(Entry* entries, int capacity, ObjString* key) {
     uint32_t index = key->hash % capacity;
+    Entry* tombstone = NULL;
 
     for (;;) {
         Entry* entry = &entries[index];
-        Entry* tombstone = NULL;
 
         // Found the key
         if (entry->key == key) {
@@ -111,7 +111,7 @@ bool tableDelete(Table* table, ObjString* key) {
 void tableAddAll(Table* from, Table* to) {
     for (int i = 0; i < from->capacity; i++) {
         Entry* entry = &from->entries[i];
-        if (entry != NULL) {
+        if (entry->key != NULL) {
             tableSet(to, entry->key, entry->value);
         }
     }

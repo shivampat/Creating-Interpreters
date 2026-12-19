@@ -144,6 +144,16 @@ static InterpreterResult run() {
 
             disassembleInstruction(vm.chunk, 
                                 (int)(vm.ip - vm.chunk->code));
+
+            printf("            ");
+            for (int i = 0; i < vm.strings.capacity; i++) {
+                Entry e = vm.strings.entries[i];
+                if (e.key == NULL) continue;
+                printf("[ ");
+                printf("%s ", e.key->chars);
+                printf(" ]");
+            }
+            printf("\n");
         #endif
 
         uint8_t instruction;

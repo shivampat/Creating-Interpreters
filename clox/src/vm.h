@@ -15,6 +15,7 @@ typedef struct {
     // int stackCount;
     Value* stack;
     Value* stackTop;
+    Table globals;
     Table strings;
     Obj* objects;
 } VM;

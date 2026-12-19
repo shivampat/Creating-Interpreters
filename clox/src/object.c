@@ -67,7 +67,8 @@ ObjString* copyString(const char* chars, int length) {
 void printObject(Value value) {
     switch (OBJ_TYPE(value)) {
         case OBJ_STRING:
-            printf("%s %p", AS_CSTRING(value), AS_STRING(value));
+            // printf("%s %p", AS_CSTRING(value), AS_STRING(value));
+            printf("%s", AS_CSTRING(value));
             break;
     }
 }

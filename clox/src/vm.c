@@ -38,6 +38,7 @@ static void initStack() {
 void initVM() {
     initStack();
     resetStack();
+    initTable(&vm.globals);
     initTable(&vm.strings);
     vm.objects = NULL;
 }
@@ -49,6 +50,7 @@ void freeVM() {
     vm.stack = NULL;
     vm.stackTop = NULL;
     freeTable(&vm.strings);
+    freeTable(&vm.globals);
     freeObjects();
 }
 
@@ -120,6 +122,7 @@ static InterpreterResult run() {
     #define READ_BYTE() (*vm.ip++)
     #define READ_CONSTANT() (vm.chunk->constants.values[READ_BYTE()])
     #define READ_CONSTANT_LONG() (vm.chunk->constants.values[readLongByte()])
+    #define READ_STRING() (AS_STRING(READ_CONSTANT()))
     // This could be where we expand support for OP_GREATER, OP_LESS, and OP_EQUAL to support strings like in jlox
     #define BINARY_OP(valueType, op) \
         do { \
@@ -145,15 +148,15 @@ static InterpreterResult run() {
             disassembleInstruction(vm.chunk, 
                                 (int)(vm.ip - vm.chunk->code));
 
-            printf("            ");
-            for (int i = 0; i < vm.strings.capacity; i++) {
-                Entry e = vm.strings.entries[i];
-                if (e.key == NULL) continue;
-                printf("[ ");
-                printf("%s ", e.key->chars);
-                printf(" ]");
-            }
-            printf("\n");
+            // printf("            ");
+            // for (int i = 0; i < vm.strings.capacity; i++) {
+            //     Entry e = vm.strings.entries[i];
+            //     if (e.key == NULL) continue;
+            //     printf("[ ");
+            //     printf("%s ", e.key->chars);
+            //     printf(" ]");
+            // }
+            // printf("\n");
         #endif
 
         uint8_t instruction;
@@ -181,6 +184,12 @@ static InterpreterResult run() {
                 break;
             }
             case OP_POP: {
+                pop();
+                break;
+            }
+            case OP_DEFINE_GLOBAL: {
+                ObjString* name = READ_STRING();
+                tableSet(&vm.globals, name, peek(0));
                 pop();
                 break;
             }

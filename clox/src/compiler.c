@@ -279,6 +279,21 @@ static void parsePrecedence(Precedence precedence) {
     }
 }
 
+static uint8_t identifierConstant(Token* token) {
+    return makeConstant(OBJ_VAL(
+        copyString(token->start, token->length)
+    ));
+}
+
+static uint8_t parseVariable(const char* errorMessage) {
+    consume(TOKEN_IDENTIFIER, errorMessage);
+    return identifierConstant(&parser.previous);
+}
+
+static void defineVariable(uint8_t global) {
+    emitBytes(OP_DEFINE_GLOBAL, global);
+}
+
 static ParseRule* getRule (TokenType type) {
     return &rules[type];
 }
@@ -287,10 +302,48 @@ static void expression() {
     parsePrecedence(PREC_ASSIGNMENT);
 }
 
+static void varDeclaration() {
+    uint8_t global = parseVariable("Expect variable name.");
+
+    if (match(TOKEN_EQUAL)) {
+        expression();
+    }
+    else {
+        emitByte(OP_NIL);
+    }
+
+    defineVariable(global);
+}
+
 static void printStatement() {
     expression();
     consume(TOKEN_SEMICOLON, "Expect ';' after value.");
     emitByte(OP_PRINT);
+}
+
+static void synchronize() {
+    parser.panicMode = false;
+
+    while (parser.current.type != TOKEN_EOF) {
+        if (parser.previous.type == TOKEN_SEMICOLON) return;
+
+        switch (parser.current.type) {
+            case TOKEN_CLASS:
+            case TOKEN_FUN:
+            case TOKEN_VAR:
+            case TOKEN_FOR:
+            case TOKEN_IF:
+            case TOKEN_WHILE:
+            case TOKEN_PRINT:
+            case TOKEN_RETURN:
+                return;
+
+            default:
+                ; // Do nothing.
+        }
+
+        advance();
+    }
 }
 
 static void expressionStatement() {
@@ -303,7 +356,12 @@ static void statement();
 static void declaration();
 
 static void declaration() {
+    if (match(TOKEN_VAR)) {
+        varDeclaration();
+    }
     statement();
+
+    if (parser.panicMode) synchronize();
 }
 
 static void statement() {

@@ -17,6 +17,8 @@ typedef enum {
     OP_GREATER,
     OP_LESS,
     OP_ADD,
+    OP_SET_GLOBAL,
+    OP_GET_GLOBAL,
     OP_DEFINE_GLOBAL,
     OP_POP,
     OP_SUBTRACT,

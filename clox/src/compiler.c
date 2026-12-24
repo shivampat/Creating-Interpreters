@@ -31,7 +31,7 @@ typedef enum {
     PREC_PRIMARY
 } Precedence;
 
-typedef void (*ParseFn)();
+typedef void (*ParseFn)(bool canAssign);
 
 typedef struct {
     ParseFn prefix;
@@ -130,7 +130,7 @@ static void emitBytes(uint8_t byte1, uint8_t byte2) {
     emitByte(byte2);
 }
 
-static void binary() {
+static void binary(bool canAssign) {
     TokenType operatorType = parser.previous.type;
     ParseRule* rule = getRule(operatorType);
     parsePrecedence((Precedence)(rule->precedence + 1));
@@ -150,7 +150,7 @@ static void binary() {
     }
 }
 
-static void literal() {
+static void literal(bool canAssign) {
     TokenType literalType = parser.previous.type; 
     switch (literalType) {
         case TOKEN_NIL: emitByte(OP_NIL); break; 
@@ -178,12 +178,12 @@ static void emitConstant(Value value) {
     emitBytes(OP_CONSTANT, makeConstant(value));
 }
 
-static void grouping() {
+static void grouping(bool canAssign) {
     expression();
     consume(TOKEN_R_PAREN, "Expect ')' after expression!");
 }
 
-static void unary() {
+static void unary(bool canAssign) {
     TokenType operatorType = parser.previous.type;
 
     parsePrecedence(PREC_UNARY);
@@ -195,12 +195,12 @@ static void unary() {
     }
 }
 
-static void number() {
+static void number(bool canAssign) {
     double value = strtod(parser.previous.start, NULL);
     emitConstant(NUMBER_VAL(value));
 }
 
-static void string() {
+static void string(bool canAssign) {
 
     // #ifdef DEBUG_PRINT_CODE
     // printf("Hello\n");
@@ -210,7 +210,30 @@ static void string() {
     emitConstant(OBJ_VAL(copyString(parser.previous.start, parser.previous.length - 1)));
 }
 
-static void ternary() {
+static uint8_t identifierConstant(Token* token) {
+    return makeConstant(OBJ_VAL(
+        copyString(token->start, token->length)
+    ));
+}
+
+
+static void namedVariable(Token name, bool canAssign) {
+    uint8_t arg = identifierConstant(&name);
+    
+    if (canAssign && match(TOKEN_EQUAL)) {
+        expression();
+        emitBytes(OP_SET_GLOBAL, arg);
+    }
+    else {
+        emitBytes(OP_GET_GLOBAL, arg);
+    }
+}
+
+static void variable(bool canAssign) {
+    namedVariable(parser.previous, canAssign);
+}
+
+static void ternary(bool canAssign) {
     // TODO: add the jump conditions that actually make this conditional, right now it just spews bytecode for the expressions in each operand
     parsePrecedence(PREC_TERNARY);
     consume(TOKEN_COLON, "Expect ':' in ternary operator!");
@@ -237,7 +260,7 @@ ParseRule rules[] = {
     [TOKEN_GREATER_EQUAL] = {NULL,     binary, PREC_COMPARISON},
     [TOKEN_LESS]          = {NULL,     binary, PREC_COMPARISON},
     [TOKEN_LESS_EQUAL]    = {NULL,     binary, PREC_COMPARISON},
-    [TOKEN_IDENTIFIER]    = {NULL,     NULL,   PREC_NONE},
+    [TOKEN_IDENTIFIER]    = {variable, NULL,   PREC_NONE},
     [TOKEN_NIL]           = {literal,  NULL,   PREC_NONE},
     [TOKEN_TRUE]          = {literal,  NULL,   PREC_NONE},
     [TOKEN_FALSE]         = {literal,  NULL,   PREC_NONE},
@@ -270,19 +293,18 @@ static void parsePrecedence(Precedence precedence) {
         return;
     }
 
-    prefixRule();
+    bool canAssign = precedence <= PREC_ASSIGNMENT;
+    prefixRule(canAssign);
 
     while (precedence <= getRule(parser.current.type)->precedence) {
         advance();
         ParseFn infixRule = getRule(parser.previous.type)->infix;
-        infixRule();
+        infixRule(canAssign);
     }
-}
 
-static uint8_t identifierConstant(Token* token) {
-    return makeConstant(OBJ_VAL(
-        copyString(token->start, token->length)
-    ));
+    if (canAssign && match(TOKEN_EQUAL)) {
+        error("Invalid assignment target!");
+    }
 }
 
 static uint8_t parseVariable(const char* errorMessage) {
@@ -312,6 +334,7 @@ static void varDeclaration() {
         emitByte(OP_NIL);
     }
 
+    consume(TOKEN_SEMICOLON, "Expect ; at the end of a statement!");
     defineVariable(global);
 }
 
@@ -359,7 +382,10 @@ static void declaration() {
     if (match(TOKEN_VAR)) {
         varDeclaration();
     }
-    statement();
+    else {
+        statement();
+    }
+
 
     if (parser.panicMode) synchronize();
 }

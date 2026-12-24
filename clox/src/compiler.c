@@ -48,6 +48,7 @@ static Chunk* currentChunk() {
 
 static void errorAt(Token* token, const char* msg) {
     if (parser.panicMode) return;
+    parser.panicMode = true;
     fprintf(stderr, "[line %d] Error", token->line);
 
     if (token->type == TOKEN_EOF) {

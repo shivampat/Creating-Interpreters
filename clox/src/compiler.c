@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "compiler.h"
+#include "table.h"
 #include "scanner.h"
 
 #ifdef DEBUG_PRINT_CODE
@@ -40,6 +41,7 @@ typedef struct {
 } ParseRule;
 
 Parser parser;
+Table chunk_strings;
 Chunk* compilingChunk;
 
 static Chunk* currentChunk() {
@@ -212,9 +214,15 @@ static void string(bool canAssign) {
 }
 
 static uint8_t identifierConstant(Token* token) {
-    return makeConstant(OBJ_VAL(
-        copyString(token->start, token->length)
-    ));
+    ObjString* identi_name = copyString(token->start, token->length);
+    Value index;
+    if (tableGet(&chunk_strings, identi_name, &index)) {
+        return (uint8_t) AS_NUMBER(index);
+    }
+
+    uint8_t new_index = makeConstant(OBJ_VAL(identi_name));
+    tableSet(&chunk_strings, identi_name, NUMBER_VAL((int) new_index));
+    return new_index;
 }
 
 
@@ -403,6 +411,7 @@ static void statement() {
 bool compile(const char* source, Chunk* chunk) {
     initScanner(source);
     compilingChunk = chunk;
+    initTable(&chunk_strings);
 
     parser.hadError = false;
     parser.panicMode = false;
@@ -414,6 +423,7 @@ bool compile(const char* source, Chunk* chunk) {
     }
 
     consume(TOKEN_EOF, "Expect end of expression!");
+    freeTable(&chunk_strings);
     endCompiler();
     return !parser.hadError;
 }

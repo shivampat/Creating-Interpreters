@@ -26,6 +26,7 @@ typedef enum {
     OP_SUBTRACT,
     OP_JUMP,
     OP_JUMP_IF_FALSE,
+    OP_LOOP,
     OP_MULTIPLY,
     OP_NOT,
     OP_DIVIDE

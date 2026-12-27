@@ -24,6 +24,8 @@ typedef enum {
     OP_DEFINE_GLOBAL,
     OP_POP,
     OP_SUBTRACT,
+    OP_JUMP,
+    OP_JUMP_IF_FALSE,
     OP_MULTIPLY,
     OP_NOT,
     OP_DIVIDE

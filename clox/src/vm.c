@@ -121,6 +121,8 @@ static void concatenate() {
 static InterpreterResult run() {
     #define READ_BYTE() (*vm.ip++)
     #define READ_CONSTANT() (vm.chunk->constants.values[READ_BYTE()])
+    #define READ_SHORT() \
+        (vm.ip += 2, (uint16_t)((vm.ip[-2] << 8) | vm.ip[-1]))
     #define READ_CONSTANT_LONG() (vm.chunk->constants.values[readLongByte()])
     #define READ_STRING() (AS_STRING(READ_CONSTANT()))
     // This could be where we expand support for OP_GREATER, OP_LESS, and OP_EQUAL to support strings like in jlox
@@ -222,6 +224,16 @@ static InterpreterResult run() {
                 vm.stack[slot] = peek(0);
                 break;
             }
+            case OP_JUMP: {
+                uint16_t offset = READ_SHORT();
+                vm.ip += offset;
+                break;
+            }
+            case OP_JUMP_IF_FALSE: {
+                uint16_t offset = READ_SHORT();
+                if (isFalsey(peek(0))) vm.ip += offset;
+                break;
+            }
             case OP_NEGATE: {
                 // push(-pop());
                 if (!IS_NUMBER(peek(0))) {
@@ -262,6 +274,7 @@ static InterpreterResult run() {
         }
     }
 
+    #undef READ_SHORT
     #undef BINARY_OP
     #undef READ_CONSTANT_LONG
     #undef READ_CONSTANT

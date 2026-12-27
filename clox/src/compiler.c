@@ -162,6 +162,13 @@ static void emitBytes(uint8_t byte1, uint8_t byte2) {
     emitByte(byte2);
 }
 
+static int emitJump(uint8_t instruction) {
+    emitByte(instruction);
+    emitByte(0xFF);
+    emitByte(0xFF);
+    return currentChunk()->count - 2;
+}
+
 static void binary(bool canAssign) {
     TokenType operatorType = parser.previous.type;
     ParseRule* rule = getRule(operatorType);
@@ -208,6 +215,17 @@ static uint8_t makeConstant(Value value) {
 // TODO: prev todo
 static void emitConstant(Value value) {
     emitBytes(OP_CONSTANT, makeConstant(value));
+}
+
+static void patchJump(int offset) {
+    int jump = currentChunk()->count - offset - 2;
+
+    if (jump > UINT16_MAX) {
+        error("Too much code to jump over!");
+    }
+
+    currentChunk()->code[offset] = (jump >> 8) & 0xFF;
+    currentChunk()->code[offset + 1] = jump & 0xFF;
 }
 
 static void initCompiler(Compiler* compiler) {
@@ -496,6 +514,22 @@ static void expressionStatement() {
     emitByte(OP_POP);
 }
 
+static void ifStatement() {
+    consume(TOKEN_L_PAREN, "Expect '(' after 'if'!");
+    expression();
+    consume(TOKEN_R_PAREN, "Expected ')' after if-statement condition!");
+
+    int thenJump = emitJump(OP_JUMP_IF_FALSE); 
+    emitByte(OP_POP);
+    statement();
+
+    int elseJump = emitJump(OP_JUMP);
+    patchJump(thenJump);
+    emitByte(OP_POP);
+    if (match(TOKEN_ELSE)) statement();
+    patchJump(elseJump);
+}
+
 static void declaration() {
     if (match(TOKEN_VAR)) {
         varDeclaration();
@@ -515,6 +549,9 @@ static void statement() {
         beginScope();
         block();
         endScope();
+    }
+    else if (match(TOKEN_IF)) {
+        ifStatement();
     }
     else {
         expressionStatement();

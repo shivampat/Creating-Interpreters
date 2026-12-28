@@ -562,6 +562,58 @@ static void expressionStatement() {
     emitByte(OP_POP);
 }
 
+static void forStatement() {
+    beginScope();
+    consume(TOKEN_L_PAREN, "Expect '(' after for statement!");
+    // Initializer
+    if (match(TOKEN_SEMICOLON)) {
+        // NO initializer case
+    }
+    else if (match(TOKEN_VAR)) {
+        varDeclaration();
+    }
+    else {
+        expressionStatement();
+    }
+
+
+    int loopStart = currentChunk()->count;
+    // Condition
+    int exitJump = -1;
+    if (!match(TOKEN_SEMICOLON)) {
+        expression();
+        consume(TOKEN_SEMICOLON, "Expect ';' after for loop condition!");
+
+        exitJump = emitJump(OP_JUMP_IF_FALSE);
+        emitByte(OP_POP);
+    }
+
+    // Increment
+    if (!match(TOKEN_SEMICOLON)) {
+        int bodyJump = emitJump(OP_JUMP);
+        int incrementStart = currentChunk()->count;
+
+        expression();
+        emitByte(OP_POP);
+
+        consume(TOKEN_R_PAREN, "Expect ')' after incremetor clause!");
+        emitLoop(loopStart);
+
+        loopStart = incrementStart;
+
+        patchJump(bodyJump);
+    }
+
+    statement();
+    emitLoop(loopStart);
+
+    if (exitJump != -1) {
+        patchJump(exitJump);
+        emitByte(OP_POP);
+    }
+    endScope();
+}
+
 static void ifStatement() {
     consume(TOKEN_L_PAREN, "Expect '(' after 'if'!");
     expression();
@@ -600,6 +652,9 @@ static void statement() {
     }
     else if (match(TOKEN_IF)) {
         ifStatement();
+    }
+    else if (match(TOKEN_FOR)) {
+        forStatement();
     }
     else if (match(TOKEN_WHILE)) {
         whileStatement();

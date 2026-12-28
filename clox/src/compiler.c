@@ -422,6 +422,9 @@ ParseRule rules[] = {
     [TOKEN_FOR]           = {NULL,     NULL,   PREC_NONE},
     [TOKEN_FUN]           = {NULL,     NULL,   PREC_NONE},
     [TOKEN_IF]            = {NULL,     NULL,   PREC_NONE},
+    [TOKEN_SWITCH]        = {NULL,     NULL,   PREC_NONE},
+    [TOKEN_CASE]          = {NULL,     NULL,   PREC_NONE},
+    [TOKEN_DEFAULT]       = {NULL,     NULL,   PREC_NONE},
     [TOKEN_OR]            = {NULL,     or_,    PREC_OR},
     [TOKEN_PRINT]         = {NULL,     NULL,   PREC_NONE},
     [TOKEN_RETURN]        = {NULL,     NULL,   PREC_NONE},
@@ -562,6 +565,22 @@ static void expressionStatement() {
     emitByte(OP_POP);
 }
 
+static void switchCaseStatement() {
+    beginScope();
+
+    consume(TOKEN_L_PAREN, "Expect '(' after switch-case declaration!");
+    expression();
+    consume(TOKEN_R_PAREN, "Expect ')' after switch-case expression clause!");
+
+    consume(TOKEN_L_BRACE, "Expect '{' after switch-case condition!");
+
+
+    consume(TOKEN_R_BRACE, "Expected '}' after case statements block!");
+
+
+    endScope();
+}
+
 static void forStatement() {
     beginScope();
     consume(TOKEN_L_PAREN, "Expect '(' after for statement!");
@@ -658,6 +677,9 @@ static void statement() {
     }
     else if (match(TOKEN_WHILE)) {
         whileStatement();
+    }
+    else if (match(TOKEN_SWITCH)) {
+        switchCaseStatement();
     }
     else {
         expressionStatement();

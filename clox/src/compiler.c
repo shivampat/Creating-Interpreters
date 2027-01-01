@@ -682,12 +682,12 @@ static void statement() {
     }
 }
 
-bool compile(const char* source, Chunk* chunk) {
+ObjFunction* compile(const char* source) {
     initScanner(source);
     Compiler compiler;
     initCompiler(&compiler, TYPE_SCRIPT);
-    compilingChunk = chunk;
-    initTable(&chunk_strings);
+    // compilingChunk = chunk;
+    initTable(&compiler.function->chunk.strings);
 
     parser.hadError = false;
     parser.panicMode = false;
@@ -699,7 +699,7 @@ bool compile(const char* source, Chunk* chunk) {
     }
 
     consume(TOKEN_EOF, "Expect end of expression!");
-    freeTable(&chunk_strings);
-    endCompiler();
-    return !parser.hadError;
+    freeTable(&compiler.function->chunk.strings);
+    ObjFunction* function = endCompiler();
+    return parser.hadError ? NULL : function;
 }
